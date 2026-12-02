@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zzllk-ipad-v1';
+const CACHE_NAME = 'zzllk-ipad-v2';
 
 const CORE_ASSETS = [
   './',
