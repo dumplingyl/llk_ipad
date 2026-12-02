@@ -1,0 +1,435 @@
+/* ================= 游戏主画面（4:3 iPad 底部技能栏适配） ================= */
+#game-screen {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 48%, #0a2219 0%, #05120d 68%, #020705 100%);
+  position: relative;
+}
+body.mode-infinite #game-screen {
+  background: radial-gradient(ellipse at 50% 48%, #0b243b 0%, #061524 68%, #020912 100%);
+}
+
+/* 顶部信息栏 HUD（兼容全屏透明沉浸式状态栏） */
+#hud {
+  height: auto;
+  min-height: 48px;
+  background: transparent;
+  border: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: max(8px, calc(env(safe-area-inset-top) + 4px)) 24px 2px;
+  z-index: 15;
+  pointer-events: none;
+}
+body.ios-standalone #hud {
+  padding-top: max(24px, calc(env(safe-area-inset-top) + 18px));
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-self: start;
+  white-space: nowrap;
+}
+.hud-center {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(440px, 40vw);
+}
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.hud-lbl { color: #e4c665; }
+.hud-val { color: #6ee7a8; }
+body.mode-infinite .hud-lbl { color: #72cfc8; }
+body.mode-infinite .hud-val { color: #cfe8fc; }
+
+/* 倒计时进度条 */
+#timer-box {
+  width: 100%;
+  height: 22px;
+  border: 2px solid #4d8f6c;
+  background: rgba(0, 0, 0, 0.50);
+  padding: 2px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+body.mode-infinite #timer-box { border-color: #4f8eb8; }
+#timer-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #2d8554, #c4a032);
+  transform-origin: left center;
+  will-change: transform;
+}
+body.mode-infinite #timer-bar {
+  background: linear-gradient(90deg, #2875b0, #48bab2);
+}
+
+/* 主体区：上棋盘 + 下操作栏 */
+#main-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+#stage-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  overflow: hidden;
+  padding: 4px 12px 2px 12px;
+}
+#board-stage {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+#board-bg {
+  display: block;
+  touch-action: none;
+}
+#board-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  touch-action: none;
+}
+
+/* ================= 底部栏：5技能居中 + 最右圆形暂停键 ================= */
+#bottom-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 22px max(12px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  z-index: 30;
+}
+.bottom-spacer {
+  min-width: 64px;
+}
+
+#bottom-skills {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.floating-skill-btn {
+  position: relative;
+  width: min(82px, 11vh);
+  height: min(82px, 11vh);
+  background: rgba(12, 34, 25, 0.92);
+  border: 2.5px solid #356e52;
+  border-radius: 15px;
+  color: #fff;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.60);
+  transition: border-color 0.2s, background 0.2s, transform 0.1s;
+}
+.floating-skill-btn:active:not(:disabled) { transform: scale(0.95); }
+body.mode-infinite .floating-skill-btn {
+  background: rgba(11, 30, 50, 0.92);
+  border-color: #346b94;
+}
+.floating-skill-btn.active-target {
+  border-color: #e05270 !important;
+  background: #471826 !important;
+  box-shadow: 0 0 14px rgba(224, 82, 112, 0.7);
+}
+.floating-skill-btn.buy-mode {
+  border-color: #b58d2b;
+  background: rgba(44, 34, 12, 0.92);
+}
+body.mode-infinite .floating-skill-btn.buy-mode {
+  border-color: #4b9ca6;
+  background: rgba(16, 48, 58, 0.92);
+}
+.floating-skill-btn.buy-mode .f-skill-badge {
+  background: #78350f;
+  border-color: #e6cb75;
+  color: #fef3c7;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+body.mode-infinite .floating-skill-btn.buy-mode .f-skill-badge {
+  background: #154d73;
+  border-color: #78d2d8;
+  color: #e0f7fa;
+}
+.floating-skill-btn:disabled {
+  opacity: 0.36;
+  filter: grayscale(0.85);
+  cursor: not-allowed;
+}
+.f-skill-icon { line-height: 1; display: flex; align-items: center; justify-content: center; }
+.f-skill-name { font-size: 13px; font-weight: bold; color: #e9e4c5; white-space: nowrap; }
+body.mode-infinite .f-skill-name { color: #d8ecf8; }
+
+.f-skill-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  background: #eab308;
+  color: #881313;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 12px;
+  border: 2px solid #fef9c3;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+}
+body.mode-infinite .f-skill-badge {
+  background: #1d7d85;
+  color: #ffffff;
+  border-color: #bae6fd;
+}
+
+/* 底部最右侧独立圆形暂停按钮（无文字，视觉区别于方形技能块） */
+#bottom-pause-wrap {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+.pause-icon-btn {
+  width: min(62px, 8.6vh);
+  height: min(62px, 8.6vh);
+  border-radius: 50%;
+  border: 2.5px solid #c7a64a;
+  background: rgba(54, 42, 14, 0.72);
+  color: #f6df8c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
+  transition: transform 0.1s, filter 0.15s;
+}
+.pause-icon-btn:active { transform: scale(0.93); }
+.pause-icon-btn:focus { outline: none; }
+body.mode-infinite .pause-icon-btn {
+  border-color: #6bc7cc;
+  background: rgba(18, 58, 74, 0.76);
+  color: #a5e9ee;
+}
+
+/* ================= 通用弹窗、提示与调试面板 ================= */
+.btn {
+  position: relative;
+  height: 52px;
+  padding: 0 30px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background: #175c3e;
+  border: 2px solid #5ea87d;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.1s;
+}
+.btn:active { transform: scale(0.96); }
+.btn:focus { outline: none; }
+.rb-green { background: linear-gradient(135deg, #16593b, #237850); border-color: #5ea87d; }
+.rb-blue  { background: linear-gradient(135deg, #6e5415, #967422); border-color: #d6b656; }
+.rb-red   { background: linear-gradient(135deg, #632722, #85362e); border-color: #c26a61; }
+
+body.mode-infinite .rb-green { background: linear-gradient(135deg, #165280, #2171ab); border-color: #6eb3e6; }
+body.mode-infinite .rb-blue  { background: linear-gradient(135deg, #166a70, #208890); border-color: #6bc7cc; }
+body.mode-infinite .rb-red   { background: linear-gradient(135deg, #692629, #8d3439); border-color: #c76b70; }
+
+/* 开局关卡横幅 */
+#intro-banner {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.92);
+  background: rgba(9, 25, 18, 0.94);
+  border: 2.5px solid #d6b656;
+  border-radius: 18px;
+  padding: 24px 48px;
+  color: #ffffff;
+  text-align: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.28s ease-out, transform 0.28s ease-out;
+}
+body.mode-infinite #intro-banner {
+  background: rgba(8, 22, 38, 0.94);
+  border-color: #6bc7cc;
+}
+#intro-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#intro-title { font-size: 32px; font-weight: bold; color: #e4c665; margin-bottom: 8px; }
+body.mode-infinite #intro-title { color: #8ad3f5; }
+#intro-desc  { font-size: 20px; color: #a7e3c2; }
+body.mode-infinite #intro-desc { color: #a8e4e0; }
+
+/* 调试面板 */
+#debug-panel {
+  position: fixed;
+  top: 58px;
+  left: 14px;
+  background: rgba(13, 20, 32, 0.95);
+  border: 2px solid #00f0ff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  z-index: 9999;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.85);
+  font-size: 13px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 295px;
+}
+#debug-panel.collapsed .debug-body { display: none !important; }
+.debug-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  color: #00f0ff;
+  cursor: pointer;
+  gap: 12px;
+}
+.debug-body { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.debug-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.debug-btn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.debug-select {
+  background: #0f172a;
+  color: #38bdf8;
+  border: 1px solid #38bdf8;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 12px;
+  outline: none;
+}
+
+/* 模态对话框与排行榜 */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.80);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+}
+.modal-mask.show { display: flex; }
+.modal-box {
+  background: #0b2017;
+  border: 2.5px solid #4d8f6c;
+  border-radius: 18px;
+  padding: 28px 38px;
+  min-width: 480px;
+  max-width: 90vw;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.85);
+}
+body.mode-infinite .modal-box {
+  background: #0a1f36;
+  border-color: #4f8eb8;
+}
+.modal-box h2 { margin: 0 0 14px; font-size: 30px; color: #e4c665; }
+body.mode-infinite .modal-box h2 { color: #75cfc9; }
+.modal-box p { font-size: 20px; line-height: 1.65; margin: 10px 0 22px; color: #e2e8f0; }
+
+#rank-list {
+  text-align: left;
+  font-size: 18px;
+  max-height: 340px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  margin-bottom: 20px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 12px 18px;
+  border-radius: 10px;
+}
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* 顶部飘条提示 */
+#toast {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 22, 16, 0.72);
+  border: 1.5px solid rgba(214, 182, 86, 0.78);
+  color: #fef3c7;
+  font-weight: 800;
+  font-size: 22px;
+  padding: 7px 30px;
+  border-radius: 20px;
+  display: none;
+  z-index: 120;
+  pointer-events: none;
+  white-space: nowrap;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.95);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+}
+body.ios-standalone #toast {
+  top: 70px;
+}
+body.mode-infinite #toast {
+  background: rgba(8, 22, 38, 0.72);
+  border-color: rgba(107, 199, 204, 0.78);
+  color: #dff6fa;
+}
