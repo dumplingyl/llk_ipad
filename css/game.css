@@ -1,4 +1,4 @@
-/* ================= 游戏主画面（4:3 iPad 底部技能栏适配） ================= */
+/* ================= 游戏主画面（4:3 iPad 空间最大化适配） ================= */
 #game-screen {
   display: none;
   flex-direction: column;
@@ -11,28 +11,29 @@ body.mode-infinite #game-screen {
   background: radial-gradient(ellipse at 50% 48%, #0b243b 0%, #061524 68%, #020912 100%);
 }
 
-/* 顶部信息栏 HUD（兼容全屏透明沉浸式状态栏） */
+/* 顶部信息栏 HUD（精简高度 + 兼容全屏透明沉浸式状态栏） */
 #hud {
   height: auto;
-  min-height: 48px;
+  min-height: 40px;
+  flex-shrink: 0;
   background: transparent;
   border: none;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: 16px;
+  gap: 14px;
   align-items: center;
-  padding: max(8px, calc(env(safe-area-inset-top) + 4px)) 24px 2px;
+  padding: max(6px, calc(env(safe-area-inset-top) + 2px)) 22px 6px;
   z-index: 15;
   pointer-events: none;
 }
 body.ios-standalone #hud {
-  padding-top: max(24px, calc(env(safe-area-inset-top) + 18px));
+  padding-top: max(24px, calc(env(safe-area-inset-top) + 4px));
 }
 
 .hud-left {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   justify-self: start;
   white-space: nowrap;
 }
@@ -46,7 +47,7 @@ body.ios-standalone #hud {
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   justify-self: end;
   white-space: nowrap;
 }
@@ -54,8 +55,8 @@ body.ios-standalone #hud {
 .hud-item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: clamp(20px, 2.2vw, 25px);
+  gap: 6px;
+  font-size: clamp(18px, 2vw, 22px);
   font-weight: 900;
   letter-spacing: 1px;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -65,21 +66,21 @@ body.ios-standalone #hud {
 body.mode-infinite .hud-lbl { color: #72cfc8; }
 body.mode-infinite .hud-val { color: #cfe8fc; }
 
-/* 倒计时进度条 */
+/* 倒计时进度条（缩小占高，给棋盘让出纵向空间） */
 #timer-box {
   width: 100%;
-  height: 22px;
+  height: 14px;
   border: 2px solid #4d8f6c;
   background: rgba(0, 0, 0, 0.50);
-  padding: 2px;
-  border-radius: 12px;
+  padding: 1.5px;
+  border-radius: 8px;
   overflow: hidden;
 }
 body.mode-infinite #timer-box { border-color: #4f8eb8; }
 #timer-bar {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
+  border-radius: 6px;
   background: linear-gradient(90deg, #2d8554, #c4a032);
   transform-origin: left center;
   will-change: transform;
@@ -106,7 +107,7 @@ body.mode-infinite #timer-bar {
   justify-content: center;
   background: transparent;
   overflow: hidden;
-  padding: 4px 12px 2px 12px;
+  padding: 8px 4px 2px 4px;
 }
 #board-stage {
   position: relative;
@@ -124,17 +125,17 @@ body.mode-infinite #timer-bar {
   touch-action: none;
 }
 
-/* ================= 底部栏：5技能居中 + 最右圆形暂停键 ================= */
+/* ================= 底部栏：整体下移 + 宽扁易点按技能按钮 ================= */
 #bottom-bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 10px 22px max(12px, env(safe-area-inset-bottom));
+  padding: 6px 20px max(6px, env(safe-area-inset-bottom));
   flex-shrink: 0;
   z-index: 30;
 }
 .bottom-spacer {
-  min-width: 64px;
+  min-width: 56px;
 }
 
 #bottom-skills {
@@ -146,19 +147,19 @@ body.mode-infinite #timer-bar {
 }
 .floating-skill-btn {
   position: relative;
-  width: min(82px, 11vh);
-  height: min(82px, 11vh);
+  width: min(90px, 11.5vw);
+  height: min(66px, 8.8vh);
   background: rgba(12, 34, 25, 0.92);
   border: 2.5px solid #356e52;
-  border-radius: 15px;
+  border-radius: 14px;
   color: #fff;
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.60);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.58);
   transition: border-color 0.2s, background 0.2s, transform 0.1s;
 }
 .floating-skill-btn:active:not(:disabled) { transform: scale(0.95); }
@@ -184,7 +185,7 @@ body.mode-infinite .floating-skill-btn.buy-mode {
   border-color: #e6cb75;
   color: #fef3c7;
   font-size: 11px;
-  padding: 2px 6px;
+  padding: 1px 6px;
 }
 body.mode-infinite .floating-skill-btn.buy-mode .f-skill-badge {
   background: #154d73;
@@ -197,16 +198,17 @@ body.mode-infinite .floating-skill-btn.buy-mode .f-skill-badge {
   cursor: not-allowed;
 }
 .f-skill-icon { line-height: 1; display: flex; align-items: center; justify-content: center; }
+.f-skill-icon svg { width: 27px; height: 27px; }
 .f-skill-name { font-size: 13px; font-weight: bold; color: #e9e4c5; white-space: nowrap; }
 body.mode-infinite .f-skill-name { color: #d8ecf8; }
 
 .f-skill-badge {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: -6px;
+  right: -6px;
   background: #eab308;
   color: #881313;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   padding: 1px 7px;
   border-radius: 12px;
@@ -219,15 +221,15 @@ body.mode-infinite .f-skill-badge {
   border-color: #bae6fd;
 }
 
-/* 底部最右侧独立圆形暂停按钮（无文字，视觉区别于方形技能块） */
+/* 底部最右侧独立圆形暂停按钮 */
 #bottom-pause-wrap {
   justify-self: end;
   display: flex;
   align-items: center;
 }
 .pause-icon-btn {
-  width: min(62px, 8.6vh);
-  height: min(62px, 8.6vh);
+  width: min(56px, 7.6vh);
+  height: min(56px, 7.6vh);
   border-radius: 50%;
   border: 2.5px solid #c7a64a;
   background: rgba(54, 42, 14, 0.72);
@@ -240,6 +242,7 @@ body.mode-infinite .f-skill-badge {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
   transition: transform 0.1s, filter 0.15s;
 }
+.pause-icon-btn svg { width: 23px; height: 23px; }
 .pause-icon-btn:active { transform: scale(0.93); }
 .pause-icon-btn:focus { outline: none; }
 body.mode-infinite .pause-icon-btn {
@@ -405,19 +408,19 @@ body.mode-infinite .modal-box h2 { color: #75cfc9; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* 顶部飘条提示 */
+/* 顶部飘条提示（上移并精简尺寸，避开下方第一行方块） */
 #toast {
   position: fixed;
-  top: 56px;
+  top: 46px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(8, 22, 16, 0.72);
-  border: 1.5px solid rgba(214, 182, 86, 0.78);
+  background: rgba(8, 22, 16, 0.84);
+  border: 1.5px solid rgba(214, 182, 86, 0.80);
   color: #fef3c7;
   font-weight: 800;
-  font-size: 22px;
-  padding: 7px 30px;
-  border-radius: 20px;
+  font-size: 18px;
+  padding: 4px 22px;
+  border-radius: 16px;
   display: none;
   z-index: 120;
   pointer-events: none;
@@ -426,10 +429,10 @@ body.mode-infinite .modal-box h2 { color: #75cfc9; }
   box-shadow: 0 4px 16px rgba(0,0,0,0.45);
 }
 body.ios-standalone #toast {
-  top: 70px;
+  top: 56px;
 }
 body.mode-infinite #toast {
-  background: rgba(8, 22, 38, 0.72);
-  border-color: rgba(107, 199, 204, 0.78);
+  background: rgba(8, 22, 38, 0.84);
+  border-color: rgba(107, 199, 204, 0.80);
   color: #dff6fa;
 }

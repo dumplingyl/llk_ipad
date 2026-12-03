@@ -126,18 +126,18 @@ function computeStaticBoardKey() {
   return `${h}|${currentTheme}|${selKey}|${!!themeImgs[currentTheme]}`;
 }
 
-// 4:3 iPad 屏幕自适应：左右不再留 252px 侧栏空隙，最大化方块触控面积
+// 4:3 iPad 屏幕最大化自适应：紧贴可用宽高计算最大方块尺寸
 function resizeCanvas() {
   if (!inGame) return;
-  const maxW = Math.max(240, stageWrap.clientWidth - 24);
+  const maxW = Math.max(240, stageWrap.clientWidth - 8);
   const maxH = Math.max(180, stageWrap.clientHeight - 8);
-  const cellW = Math.floor(maxW / (cols + 1.12));
-  const cellH = Math.floor(maxH / ((rows + 1.12) * 1.06));
+  const cellW = Math.floor((maxW - 10) / (cols + 1));
+  const cellH = Math.floor((maxH - 10) / ((rows + 1) * 1.02));
   tileW = Math.max(26, Math.min(cellW, cellH, 128));
-  tileH = Math.floor(tileW * 1.06);
+  tileH = Math.floor(tileW * 1.02);
 
-  offsetX = Math.ceil(tileW * 0.52) + 4;
-  offsetY = Math.ceil(tileH * 0.52) + 4;
+  offsetX = Math.ceil(tileW * 0.5) + 4;
+  offsetY = Math.ceil(tileH * 0.5) + 4;
   const cw = cols * tileW + offsetX * 2;
   const ch = rows * tileH + offsetY * 2;
 

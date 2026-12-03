@@ -1,0 +1,28 @@
+zzllk_ipad/
+ ├── index.html
+ ├── manifest.json
+ ├── sw.js                        （全量离线缓存）
+ ├── css/
+ │    ├── title.css
+ │    └── game.css
+ ├── js/
+ │    ├── config.js           （全局常量配置 + 运行时状态变量）
+ │    ├── sfx.js                  （17个WAV音效加载与合成兜底）
+ │    ├── bg.js                  （棋盘背景绘制/换图接口，方便后续美化）
+ │    ├── bgm-tracks.js  （12首简谱曲库纯数据）
+ │    ├── bgm-engine.js （低功耗简谱解析器与合成器，稳定免动区）
+ │    ├── board.js            （寻路、死局检测、生成棋盘、滑动动画、无限波浪）
+ │    ├── render.js           （双层Canvas绘图、荧光指针、粒子飘字、主循环）
+ │    ├── title.js                （标题画面选项联动、图集预览、进退局与排行榜）
+ │    ├── game.js             （消块计分、5大技能、过关结算、存档与切后台保护）
+ │    ├── input.js              （TV鼠标右半屏修复直通、防连点去重、画布点击悬停）
+ │    ├── debug.js           （调试面板控制器）
+ │    └── main.js               （唯一启动入口：读取本地指针设置、资源预加载、提示恢复存档、启动 gameLoop）
+ └── assets/
+      ├── pokemon.png、jp.png、pokemon_hd.png、fruit.png
+      ├── icons/
+      │    ├── icon-180.png
+      │    ├── icon-192.png
+      │    └── icon-512.png
+      └── sounds/
+           └── （17个 .wav 文件）
