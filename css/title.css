@@ -93,6 +93,25 @@ body.mode-infinite #title-screen::before {
   100% { transform: rotate(360deg) scale(1); }
 }
 
+/* 左上角小字版本号 */
+.title-version {
+  position: absolute;
+  top: max(12px, calc(env(safe-area-inset-top) + 6px));
+  left: max(18px, env(safe-area-inset-left));
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: rgba(236, 208, 111, 0.72);
+  z-index: 2;
+  pointer-events: none;
+}
+body.ios-standalone .title-version {
+  top: max(26px, calc(env(safe-area-inset-top) + 10px));
+}
+body.mode-infinite .title-version {
+  color: rgba(138, 211, 245, 0.72);
+}
+
 /* 主标题文字 */
 .title-logo {
   font-size: clamp(36px, 4.2vw, 54px);
