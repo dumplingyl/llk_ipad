@@ -351,7 +351,7 @@ function triggerLevelIntro(capRaised = false) {
   if (gameMode === 'classic') {
     descStr = `模式：${LEVEL_MODES[level]}`;
     if (level === 1) extraTip = ' · 【妙手洗牌】技能已解锁！';
-    else if (level === 2) extraTip = ' · ★【金色幸运牌】首次登场！';
+    else if (level === 2) extraTip = ' · ★【金色加分牌】首次登场！';
     else if (level === 3) extraTip = ' · 【神奇魔棒】技能已解锁！';
     else if (level === 4) extraTip = ' · 【神秘礼盒牌】首次登场！';
     else if (level === 5) extraTip = ' · 【幸运炸弹】技能已解锁！';

@@ -177,55 +177,256 @@ function drawVectorStone(x, y, fw, fh) {
   drawCtx.translate(cx, cy);
   drawCtx.lineJoin = 'round';
   drawCtx.lineCap = 'round';
-  drawCtx.lineWidth = 2 * s;
-  drawCtx.strokeStyle = '#212121';
 
+  function traceRockOutline(dx = 0, dy = 0) {
+    drawCtx.beginPath();
+    drawCtx.moveTo(-24 * s + dx, -14 * s + dy);
+    drawCtx.lineTo(-12 * s + dx, -24 * s + dy);
+    drawCtx.lineTo(6 * s + dx, -26 * s + dy);
+    drawCtx.lineTo(20 * s + dx, -18 * s + dy);
+    drawCtx.lineTo(28 * s + dx, -4 * s + dy);
+    drawCtx.lineTo(26 * s + dx, 13 * s + dy);
+    drawCtx.lineTo(14 * s + dx, 25 * s + dy);
+    drawCtx.lineTo(-4 * s + dx, 26 * s + dy);
+    drawCtx.lineTo(-20 * s + dx, 20 * s + dy);
+    drawCtx.lineTo(-28 * s + dx, 5 * s + dy);
+    drawCtx.lineTo(-27 * s + dx, -6 * s + dy);
+    drawCtx.closePath();
+  }
+
+  // 1. 底部投影（让石块更立体地落在砖面上）
+  traceRockOutline(2 * s, 3 * s);
+  drawCtx.fillStyle = 'rgba(38, 50, 56, 0.35)';
+  drawCtx.fill();
+
+  // 2. 石块基础中灰底色
+  traceRockOutline();
   drawCtx.fillStyle = '#90a4ae';
-  drawCtx.beginPath();
-  drawCtx.moveTo(-22 * s, -18 * s); drawCtx.lineTo(8 * s, -24 * s); drawCtx.lineTo(24 * s, -10 * s);
-  drawCtx.lineTo(26 * s, 14 * s); drawCtx.lineTo(10 * s, 24 * s); drawCtx.lineTo(-18 * s, 22 * s); drawCtx.lineTo(-26 * s, 4 * s);
-  drawCtx.closePath(); drawCtx.fill(); drawCtx.stroke();
+  drawCtx.fill();
 
+  // 3. 受光面与背光面切块（先填色不描粗边）
+  // 左上主受光面
   drawCtx.fillStyle = '#cfd8dc';
   drawCtx.beginPath();
-  drawCtx.moveTo(-22 * s, -18 * s); drawCtx.lineTo(8 * s, -24 * s); drawCtx.lineTo(2 * s, -4 * s); drawCtx.lineTo(-14 * s, 2 * s);
-  drawCtx.closePath(); drawCtx.fill(); drawCtx.stroke();
+  drawCtx.moveTo(-24 * s, -14 * s);
+  drawCtx.lineTo(-12 * s, -24 * s);
+  drawCtx.lineTo(6 * s, -26 * s);
+  drawCtx.lineTo(8 * s, -13 * s);
+  drawCtx.lineTo(-6 * s, -5 * s);
+  drawCtx.lineTo(-19 * s, -5 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
 
+  // 左侧次受光面
+  drawCtx.fillStyle = '#b0bec5';
+  drawCtx.beginPath();
+  drawCtx.moveTo(-27 * s, -6 * s);
+  drawCtx.lineTo(-24 * s, -14 * s);
+  drawCtx.lineTo(-19 * s, -5 * s);
+  drawCtx.lineTo(-6 * s, -5 * s);
+  drawCtx.lineTo(-14 * s, 7 * s);
+  drawCtx.lineTo(-28 * s, 5 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+
+  // 右下背光暗面
   drawCtx.fillStyle = '#546e7a';
   drawCtx.beginPath();
-  drawCtx.moveTo(24 * s, -10 * s); drawCtx.lineTo(26 * s, 14 * s); drawCtx.lineTo(10 * s, 24 * s); drawCtx.lineTo(4 * s, 6 * s);
-  drawCtx.closePath(); drawCtx.fill(); drawCtx.stroke();
+  drawCtx.moveTo(20 * s, -18 * s);
+  drawCtx.lineTo(28 * s, -4 * s);
+  drawCtx.lineTo(26 * s, 13 * s);
+  drawCtx.lineTo(14 * s, 25 * s);
+  drawCtx.lineTo(3 * s, 12 * s);
+  drawCtx.lineTo(8 * s, -3 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
 
-  drawCtx.strokeStyle = '#263238';
-  drawCtx.lineWidth = 1.5 * s;
+  // 底部深暗面
+  drawCtx.fillStyle = '#455a64';
   drawCtx.beginPath();
-  drawCtx.moveTo(2 * s, -4 * s); drawCtx.lineTo(4 * s, 6 * s); drawCtx.lineTo(-14 * s, 2 * s);
-  drawCtx.moveTo(4 * s, 6 * s); drawCtx.lineTo(-6 * s, 16 * s);
+  drawCtx.moveTo(14 * s, 25 * s);
+  drawCtx.lineTo(-4 * s, 26 * s);
+  drawCtx.lineTo(-20 * s, 20 * s);
+  drawCtx.lineTo(-14 * s, 7 * s);
+  drawCtx.lineTo(3 * s, 12 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+
+  // 4. 内部棱线（细线）
+  drawCtx.strokeStyle = '#263238';
+  drawCtx.lineWidth = Math.max(0.85, 1.05 * s);
+  drawCtx.beginPath();
+  drawCtx.moveTo(-19 * s, -5 * s); drawCtx.lineTo(-6 * s, -5 * s); drawCtx.lineTo(8 * s, -13 * s); drawCtx.lineTo(6 * s, -26 * s);
+  drawCtx.moveTo(8 * s, -13 * s); drawCtx.lineTo(20 * s, -18 * s);
+  drawCtx.moveTo(-6 * s, -5 * s); drawCtx.lineTo(8 * s, -3 * s); drawCtx.lineTo(28 * s, -4 * s);
+  drawCtx.moveTo(-14 * s, 7 * s); drawCtx.lineTo(3 * s, 12 * s); drawCtx.lineTo(14 * s, 25 * s);
+  drawCtx.moveTo(8 * s, -3 * s); drawCtx.lineTo(3 * s, 12 * s);
+  drawCtx.moveTo(-19 * s, -5 * s); drawCtx.lineTo(-14 * s, 7 * s); drawCtx.lineTo(-20 * s, 20 * s);
   drawCtx.stroke();
+
+  // 5. 岩石细裂纹（更细）
+  drawCtx.lineWidth = Math.max(0.65, 0.8 * s);
+  drawCtx.beginPath();
+  drawCtx.moveTo(3 * s, 12 * s); drawCtx.lineTo(-5 * s, 19 * s);
+  drawCtx.moveTo(-2 * s, 16 * s); drawCtx.lineTo(-9 * s, 15 * s);
+  drawCtx.moveTo(-12 * s, -15 * s); drawCtx.lineTo(-7 * s, -11 * s);
+  drawCtx.moveTo(14 * s, 4 * s); drawCtx.lineTo(20 * s, 7 * s);
+  drawCtx.stroke();
+
+  // 6. 外部轮廓描边（粗线，最后绘制以保证外粗内细）
+  traceRockOutline();
+  drawCtx.strokeStyle = '#212121';
+  drawCtx.lineWidth = Math.max(2.2, 2.8 * s);
+  drawCtx.stroke();
+
   drawCtx.restore();
 }
 
-function drawGiftRibbon(x, y, fw, fh) {
+// 金色加分牌：右上角三角形覆盖金色 + 醒目加粗 "3X"
+function drawGoldBonusCorner(x, y, fw, fh) {
   drawCtx.save();
-  const rSize = Math.max(15, Math.floor(fw * 0.36));
+  const rSize = Math.max(22, Math.floor(fw * 0.44));
+
+  // 右上角三角形区域覆盖金色
+  drawCtx.beginPath();
+  drawCtx.moveTo(x + fw - rSize, y);
+  drawCtx.lineTo(x + fw, y);
+  drawCtx.lineTo(x + fw, y + rSize);
+  drawCtx.closePath();
+  const grad = drawCtx.createLinearGradient(x + fw - rSize, y, x + fw, y + rSize);
+  grad.addColorStop(0, '#fde047');
+  grad.addColorStop(1, '#f59e0b');
+  drawCtx.fillStyle = grad;
+  drawCtx.fill();
+
+  // 斜边细金棕描边，让三角角标与牌面边界更清晰
+  drawCtx.strokeStyle = '#b45309';
+  drawCtx.lineWidth = 1.4;
   drawCtx.beginPath();
   drawCtx.moveTo(x + fw - rSize, y);
   drawCtx.lineTo(x + fw, y + rSize);
-  drawCtx.lineTo(x + fw, y + rSize + 7);
-  drawCtx.lineTo(x + fw - rSize - 7, y);
-  drawCtx.closePath();
-  drawCtx.fillStyle = '#ff1744'; drawCtx.fill();
-  drawCtx.strokeStyle = '#ffd700'; drawCtx.lineWidth = 1.5; drawCtx.stroke();
+  drawCtx.stroke();
 
-  const bx = x + fw - rSize * 0.52;
-  const by = y + rSize * 0.52;
+  // 加粗 "3X"（深棕褐色，在金色底上对比度高）
+  const fontSize = Math.max(9, Math.round(rSize * 0.35));
+  drawCtx.font = `900 ${fontSize}px "Microsoft YaHei", Arial, sans-serif`;
+  drawCtx.textAlign = 'center';
+  drawCtx.textBaseline = 'middle';
+  drawCtx.fillStyle = '#4a1800';
+  drawCtx.fillText('3X', x + fw - rSize * 0.31, y + rSize * 0.32);
+  drawCtx.restore();
+}
+
+// 神秘礼盒牌：右上角粉色三角 + 缎带 + 双圈双尾蝴蝶结
+function drawGiftRibbon(x, y, fw, fh) {
+  drawCtx.save();
+  const rSize = Math.max(16, Math.floor(fw * 0.36));
+  const rw = Math.max(5, Math.round(fw * 0.095));
+  const s = Math.max(0.7, fw / 72);
+
+  // 1. 缎带围起来的右上角三角形覆盖一层粉色
+  drawCtx.beginPath();
+  drawCtx.moveTo(x + fw - rSize, y);
+  drawCtx.lineTo(x + fw, y);
+  drawCtx.lineTo(x + fw, y + rSize);
+  drawCtx.closePath();
+  drawCtx.fillStyle = '#ffa6c9';
+  drawCtx.fill();
+
+  // 2. 斜向红金缎带
+  drawCtx.beginPath();
+  drawCtx.moveTo(x + fw - rSize, y);
+  drawCtx.lineTo(x + fw, y + rSize);
+  drawCtx.lineTo(x + fw, y + rSize + rw);
+  drawCtx.lineTo(x + fw - rSize - rw, y);
+  drawCtx.closePath();
+  drawCtx.fillStyle = '#ff1744';
+  drawCtx.fill();
+  drawCtx.strokeStyle = '#ffd700';
+  drawCtx.lineWidth = Math.max(1.2, 1.4 * s);
+  drawCtx.stroke();
+
+  // 3. 明显的蝴蝶形状蝴蝶结（两个镂空圈 + 两条燕尾尾巴）
+  const bx = x + fw - (rSize + rw * 0.5) * 0.5;
+  const by = y + (rSize + rw * 0.5) * 0.5;
   drawCtx.translate(bx, by);
   drawCtx.rotate(Math.PI / 4);
-  drawCtx.fillStyle = '#ff5252'; drawCtx.strokeStyle = '#fff'; drawCtx.lineWidth = 1;
-  drawCtx.beginPath(); drawCtx.ellipse(-6, 0, 6, 3.5, 0, 0, Math.PI * 2); drawCtx.fill(); drawCtx.stroke();
-  drawCtx.beginPath(); drawCtx.ellipse(6, 0, 6, 3.5, 0, 0, Math.PI * 2); drawCtx.fill(); drawCtx.stroke();
+  drawCtx.lineJoin = 'round';
+  drawCtx.lineCap = 'round';
+
+  // 两条飘带尾巴（向牌面内侧垂下）
+  drawCtx.fillStyle = '#ff1744';
+  drawCtx.strokeStyle = '#ffffff';
+  drawCtx.lineWidth = Math.max(1.0, 1.1 * s);
+
+  drawCtx.beginPath();
+  drawCtx.moveTo(-0.8 * s, 1.5 * s);
+  drawCtx.lineTo(-6.4 * s, 10.6 * s);
+  drawCtx.lineTo(-3.6 * s, 9.2 * s);
+  drawCtx.lineTo(-2.0 * s, 12.0 * s);
+  drawCtx.lineTo(-0.2 * s, 2.4 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+  drawCtx.stroke();
+
+  drawCtx.beginPath();
+  drawCtx.moveTo(0.8 * s, 1.5 * s);
+  drawCtx.lineTo(6.4 * s, 10.6 * s);
+  drawCtx.lineTo(3.6 * s, 9.2 * s);
+  drawCtx.lineTo(2.0 * s, 12.0 * s);
+  drawCtx.lineTo(0.2 * s, 2.4 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+  drawCtx.stroke();
+
+  // 左翼大圈 + 内圈镂空阴影
+  drawCtx.fillStyle = '#ff3355';
+  drawCtx.strokeStyle = '#ffffff';
+  drawCtx.lineWidth = Math.max(1.1, 1.25 * s);
+  drawCtx.beginPath();
+  drawCtx.moveTo(0, 0);
+  drawCtx.bezierCurveTo(-4.0 * s, -6.6 * s, -11.4 * s, -7.2 * s, -11.4 * s, -0.4 * s);
+  drawCtx.bezierCurveTo(-11.4 * s, 5.4 * s, -4.4 * s, 4.4 * s, 0, 0);
+  drawCtx.closePath();
+  drawCtx.fill();
+  drawCtx.stroke();
+
+  drawCtx.fillStyle = '#9b0f26';
+  drawCtx.beginPath();
+  drawCtx.moveTo(-2.4 * s, -0.2 * s);
+  drawCtx.bezierCurveTo(-4.8 * s, -3.2 * s, -8.4 * s, -3.4 * s, -8.4 * s, -0.3 * s);
+  drawCtx.bezierCurveTo(-8.4 * s, 2.4 * s, -4.8 * s, 2.0 * s, -2.4 * s, -0.2 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+
+  // 右翼大圈 + 内圈镂空阴影
+  drawCtx.fillStyle = '#ff3355';
+  drawCtx.strokeStyle = '#ffffff';
+  drawCtx.beginPath();
+  drawCtx.moveTo(0, 0);
+  drawCtx.bezierCurveTo(4.0 * s, -6.6 * s, 11.4 * s, -7.2 * s, 11.4 * s, -0.4 * s);
+  drawCtx.bezierCurveTo(11.4 * s, 5.4 * s, 4.4 * s, 4.4 * s, 0, 0);
+  drawCtx.closePath();
+  drawCtx.fill();
+  drawCtx.stroke();
+
+  drawCtx.fillStyle = '#9b0f26';
+  drawCtx.beginPath();
+  drawCtx.moveTo(2.4 * s, -0.2 * s);
+  drawCtx.bezierCurveTo(4.8 * s, -3.2 * s, 8.4 * s, -3.4 * s, 8.4 * s, -0.3 * s);
+  drawCtx.bezierCurveTo(8.4 * s, 2.4 * s, 4.8 * s, 2.0 * s, 2.4 * s, -0.2 * s);
+  drawCtx.closePath();
+  drawCtx.fill();
+
+  // 中心金色结扣
   drawCtx.fillStyle = '#ffd700';
-  drawCtx.beginPath(); drawCtx.arc(0, 0, 3, 0, Math.PI * 2); drawCtx.fill();
+  drawCtx.strokeStyle = '#ffffff';
+  drawCtx.lineWidth = Math.max(0.9, 1.0 * s);
+  drawCtx.beginPath();
+  drawCtx.arc(0, 0, 2.7 * s, 0, Math.PI * 2);
+  drawCtx.fill();
+  drawCtx.stroke();
+
   drawCtx.restore();
 }
 
@@ -261,7 +462,6 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
   drawCtx.strokeRect(x + depth, y + depth, fw, fh);
 
   let faceColor = pal.face;
-  if (sval === 1) faceColor = '#fff6b8';
   drawCtx.fillStyle = isSel ? '#9a9a9a' : (isHintBlink ? hiBg : faceColor);
   drawCtx.fillRect(x, y, fw, fh);
 
@@ -271,7 +471,6 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
     strokeColor = eyePhase === 0 ? '#00ffff' : '#ffd700';
     strokeW = 3.5;
   } else if (isSel) { strokeColor = '#ff6600'; strokeW = 3; }
-  else if (sval === 1) { strokeColor = '#ffd700'; strokeW = 2.5; }
 
   drawCtx.strokeStyle = strokeColor;
   drawCtx.lineWidth = strokeW;
@@ -280,9 +479,7 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
   drawTileIcon(drawCtx, val, x, y, fw, fh);
 
   if (sval === 1) {
-    drawCtx.fillStyle = '#d48800';
-    drawCtx.font = 'bold 11px sans-serif';
-    drawCtx.fillText('3X', x + fw - 16, y + 12);
+    drawGoldBonusCorner(x, y, fw, fh);
   }
   if (sval === 2) {
     drawGiftRibbon(x, y, fw, fh);
