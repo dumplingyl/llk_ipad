@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zzllk-ipad-v1.0.7';
+const CACHE_NAME = 'zzllk-ipad-v1.0.8';
 
 const CORE_ASSETS = [
   './',
@@ -50,10 +50,18 @@ const ICON_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      await Promise.all(
+        CORE_ASSETS.map(async (url) => {
+          const res = await fetch(new Request(url, { cache: 'reload' }));
+          if (!res.ok) throw new Error('fetch failed: ' + url);
+          return cache.put(url, res);
+        })
+      );
       await Promise.all(
         ICON_ASSETS.map((url) =>
-          fetch(url).then((res) => (res.ok ? cache.put(url, res) : null)).catch(() => null)
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
         )
       );
     }).then(() => self.skipWaiting())
