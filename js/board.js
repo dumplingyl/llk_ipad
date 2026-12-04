@@ -79,23 +79,54 @@ function findAnyValidPair() {
 }
 
 // ================= 消除后位移与滑动动画 =================
+// 判断格子是否属于当前关卡初始阵型内的有效位置
+function canOccupyFormationCell(r, c) {
+  if (gameMode !== 'infinite' || !currentFormationIdx) return true;
+  return isCellInFormation(r, c, currentFormationIdx);
+}
+
 function packRowOn(g, sg, r, c1, c2, toStart) {
-  const vals = [], svals = [];
-  for (let c = c1; c <= c2; c++) if (g[r][c]) { vals.push(g[r][c]); svals.push(sg[r][c]); }
-  for (let c = c1; c <= c2; c++) { g[r][c] = 0; sg[r][c] = 0; }
-  for (let i = 0; i < vals.length; i++) {
-    const tc = toStart ? c1 + i : c2 - vals.length + 1 + i;
-    g[r][tc] = vals[i]; sg[r][tc] = svals[i];
+  let c = c1;
+  while (c <= c2) {
+    // 跳过阵型自带的留白格，只对连续有效区间单独紧缩
+    while (c <= c2 && !canOccupyFormationCell(r, c)) c++;
+    if (c > c2) break;
+    const segStart = c;
+    while (c <= c2 && canOccupyFormationCell(r, c)) c++;
+    const segEnd = c - 1;
+
+    const vals = [], svals = [];
+    for (let k = segStart; k <= segEnd; k++) {
+      if (g[r][k]) { vals.push(g[r][k]); svals.push(sg[r][k]); }
+    }
+    for (let k = segStart; k <= segEnd; k++) { g[r][k] = 0; sg[r][k] = 0; }
+    for (let i = 0; i < vals.length; i++) {
+      const tc = toStart ? (segStart + i) : (segEnd - vals.length + 1 + i);
+      g[r][tc] = vals[i];
+      sg[r][tc] = svals[i];
+    }
   }
 }
 
 function packColOn(g, sg, c, r1, r2, toStart) {
-  const vals = [], svals = [];
-  for (let r = r1; r <= r2; r++) if (g[r][c]) { vals.push(g[r][c]); svals.push(sg[r][c]); }
-  for (let r = r1; r <= r2; r++) { g[r][c] = 0; sg[r][c] = 0; }
-  for (let i = 0; i < vals.length; i++) {
-    const tr = toStart ? r1 + i : r2 - vals.length + 1 + i;
-    g[tr][c] = vals[i]; sg[tr][c] = svals[i];
+  let r = r1;
+  while (r <= r2) {
+    while (r <= r2 && !canOccupyFormationCell(r, c)) r++;
+    if (r > r2) break;
+    const segStart = r;
+    while (r <= r2 && canOccupyFormationCell(r, c)) r++;
+    const segEnd = r - 1;
+
+    const vals = [], svals = [];
+    for (let k = segStart; k <= segEnd; k++) {
+      if (g[k][c]) { vals.push(g[k][c]); svals.push(sg[k][c]); }
+    }
+    for (let k = segStart; k <= segEnd; k++) { g[k][c] = 0; sg[k][c] = 0; }
+    for (let i = 0; i < vals.length; i++) {
+      const tr = toStart ? (segStart + i) : (segEnd - vals.length + 1 + i);
+      g[tr][c] = vals[i];
+      sg[tr][c] = svals[i];
+    }
   }
 }
 

@@ -7,17 +7,17 @@ const DIFFICULTIES = [
   { roman: 'I',   name: '初级', cols: 12, rows: 7,  types: 21 },
   { roman: 'II',  name: '中级', cols: 14, rows: 8,  types: 28 },
   { roman: 'III', name: '高级', cols: 16, rows: 9,  types: 36 },
-  { roman: 'IV',  name: '特高', cols: 18, rows: 10, types: 42 }
+  { roman: 'IV',  name: '特级', cols: 18, rows: 10, types: 42 }
 ];
 
-// 4 套方块图集配置（pixel: true 表示像素风，关闭抗锯齿以保持锐利）
+// 4 套方块图集配置
 const THEMES = {
-  pokemon:    { name: '神奇宝贝', file: 'assets/pokemon.png',    cols: 7, rows: 6, previewIdx: 0, pixel: false },
-  jp:         { name: '极品图案', file: 'assets/jp.png',         cols: 7, rows: 6, previewIdx: 0, pixel: false },
-  pokemon_hd: { name: '高清宝贝', file: 'assets/pokemon_hd.png', cols: 7, rows: 6, previewIdx: 0 },
-  fruit:      { name: '新鲜果蔬', file: 'assets/fruit.png',      cols: 7, rows: 6, previewIdx: 0 }
+  pokemon:    { name: '神奇宝贝', file: 'assets/tiles/pokemon.png',    cols: 7, rows: 6, previewIdx: 0 },
+  greece:         { name: '希腊神话', file: 'assets/tiles/greece.png',         cols: 7, rows: 6, previewIdx: 0 },
+  sushi: { name: '美味寿司', file: 'assets/tiles/sushi.png', cols: 7, rows: 6, previewIdx: 0 },
+  kawai:      { name: '可爱图标', file: 'assets/tiles/kawai.png',      cols: 7, rows: 6, previewIdx: 0 }
 };
-const THEME_ORDER = ['pokemon', 'jp', 'pokemon_hd', 'fruit'];
+const THEME_ORDER = ['pokemon', 'greece', 'sushi', 'kawai'];
 
 // 经典模式 11 关（第 0~10 关）对应的消除后滑动规则
 const LEVEL_MODES = [
