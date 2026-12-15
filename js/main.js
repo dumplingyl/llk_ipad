@@ -9,21 +9,8 @@ function updateViewportScale() {
   if (!vp) return;
   const designW = 1024;
   const designH = 768;
-  const winW = Math.max(document.body.clientWidth || 0, window.innerWidth || 0, document.documentElement.clientWidth || 0) || designW;
-  let winH = Math.max(document.body.clientHeight || 0, window.innerHeight || 0, document.documentElement.clientHeight || 0) || designH;
-
-  // 修复 iPadOS 独立 PWA 模式下因顶部 20px 状态栏导致的底部黑边
-  if (window.navigator && window.navigator.standalone && window.screen && winW > winH) {
-    const scrMax = Math.max(window.screen.width, window.screen.height);
-    const scrMin = Math.min(window.screen.width, window.screen.height);
-    if (Math.abs(winW - scrMax) <= 2 && winH < scrMin && (scrMin - winH) <= 60) {
-      winH = scrMin;
-      document.documentElement.style.height = winH + 'px';
-      document.body.style.height = winH + 'px';
-      document.body.style.bottom = 'auto';
-    }
-  }
-
+  const winW = window.innerWidth || document.documentElement.clientWidth || designW;
+  const winH = window.innerHeight || document.documentElement.clientHeight || designH;
   const scale = Math.min(winW / designW, winH / designH);
   const vpW = Math.ceil(winW / scale);
   const vpH = Math.ceil(winH / scale);
