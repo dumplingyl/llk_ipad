@@ -3,8 +3,29 @@ if (window.navigator && window.navigator.standalone) {
   document.body.classList.add('ios-standalone');
 }
 
+// ================= 画面等比缩放自适应（1024×768 基准） =================
+function updateViewportScale() {
+  const vp = document.getElementById('app-viewport');
+  if (!vp) return;
+  const designW = 1024;
+  const designH = 768;
+  const winW = window.innerWidth || document.documentElement.clientWidth || designW;
+  const winH = window.innerHeight || document.documentElement.clientHeight || designH;
+  const scale = Math.min(winW / designW, winH / designH);
+  const vpX = Math.round((winW - designW * scale) / 2);
+  const vpY = Math.round((winH - designH * scale) / 2);
+  vp.style.transform = 'translate(' + vpX + 'px, ' + vpY + 'px) scale(' + scale + ')';
+}
+updateViewportScale();
+
 // ================= 全局生命周期与窗口监听 =================
+window.addEventListener('load', updateViewportScale);
+window.addEventListener('orientationchange', () => {
+  updateViewportScale();
+  setTimeout(updateViewportScale, 150);
+});
 window.addEventListener('resize', () => {
+  updateViewportScale();
   resizeCanvas();
   if (inGame && !paused && !gameOver) {
     renderStaticBoard();

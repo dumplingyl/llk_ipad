@@ -17,6 +17,19 @@ html, body {
   overflow: hidden;
   touch-action: manipulation;
 }
+body.mode-infinite {
+  background: #030a12;
+}
+#app-viewport {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 768px;
+  transform-origin: 0 0;
+  transform: translate(0px, 0px) scale(1);
+  overflow: hidden;
+}
 
 /* 竖屏引导遮罩（iPad 横屏游戏体验最佳） */
 #rotate-overlay {
@@ -114,7 +127,7 @@ body.mode-infinite .title-version {
 
 /* 主标题文字 */
 .title-logo {
-  font-size: clamp(36px, 4.2vw, 54px);
+  font-size: 44px;
   font-weight: 900;
   color: #ecd06f;
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 3px 3px 0 #133827;
@@ -132,7 +145,7 @@ body.mode-infinite .title-logo {
 .mode-switch-row {
   display: flex;
   gap: 22px;
-  width: min(860px, 92vw);
+  width: 860px;
   margin-bottom: 16px;
   z-index: 1;
 }
@@ -155,7 +168,7 @@ body.mode-infinite .mode-card-btn {
   background: rgba(10, 26, 44, 0.88);
   color: #b8ccdc;
 }
-.mode-card-btn .m-title { font-size: clamp(23px, 2.2vw, 28px); font-weight: 900; letter-spacing: 3px; }
+.mode-card-btn .m-title { font-size: 24px; font-weight: 900; letter-spacing: 3px; }
 .mode-card-btn.active-classic {
   background: linear-gradient(135deg, #165539 0%, #3d6b24 100%);
   border-color: #d6b656;
@@ -175,7 +188,7 @@ body.mode-infinite .mode-card-btn.active-infinite {
   border: 2px solid #2c5e46;
   border-radius: 18px;
   padding: 22px 28px;
-  width: min(860px, 92vw);
+  width: 860px;
   box-shadow: 0 14px 42px rgba(0, 0, 0, 0.85);
   z-index: 1;
   transition: border-color 0.35s, background 0.35s;

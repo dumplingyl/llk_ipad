@@ -42,7 +42,7 @@ body.ios-standalone #hud {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(440px, 40vw);
+  width: 410px;
 }
 .hud-right {
   display: flex;
@@ -56,7 +56,7 @@ body.ios-standalone #hud {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 1px;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -147,8 +147,8 @@ body.mode-infinite #timer-bar {
 }
 .floating-skill-btn {
   position: relative;
-  width: min(90px, 11.5vw);
-  height: min(66px, 8.8vh);
+  width: 90px;
+  height: 66px;
   background: rgba(12, 34, 25, 0.92);
   border: 2.5px solid #356e52;
   border-radius: 14px;
@@ -228,8 +228,8 @@ body.mode-infinite .f-skill-badge {
   align-items: center;
 }
 .pause-icon-btn {
-  width: min(56px, 7.6vh);
-  height: min(56px, 7.6vh);
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 2.5px solid #c0a542;
   background: rgba(20, 20, 6, 0.92);
@@ -376,7 +376,7 @@ body.mode-infinite #intro-desc { color: #a8e4e0; }
   border-radius: 18px;
   padding: 28px 38px;
   min-width: 480px;
-  max-width: 90vw;
+  max-width: 920px;
   text-align: center;
   color: #fff;
   box-shadow: 0 12px 44px rgba(0,0,0,0.85);
