@@ -66,7 +66,7 @@ document.addEventListener('visibilitychange', () => {
 // ================= 启动初始化序列 =================
 setTitleGameMode('classic', true);
 syncDebugSelectors();
-if (!ENABLE_DEBUG) document.getElementById('debug-panel').style.display = 'none';
+document.getElementById('debug-panel').style.display = ENABLE_DEBUG ? '' : 'none';
 
 preloadMasterTiles();
 preloadWavSounds();
