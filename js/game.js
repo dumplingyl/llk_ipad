@@ -284,8 +284,12 @@ function executeBombAt(r, c) {
   showToast(`轰！引爆 ${targets.length} 个${isStone ? '障碍石块' : '方块'}`);
 }
 
-// ================= 游戏主流程 =================
+
+let levelStartSnapshot = null;
+
+// ================= 游戏主流程：开局、点击消块、计分与过关结算 =================
 function startNewGame() {
+  levelStartSnapshot = null;
   level = (gameMode === 'infinite') ? 1 : 0;
   score = 0;
   skillCap = 3;
@@ -296,6 +300,19 @@ function startNewGame() {
   }
   gameOver = false;
   paused = false;
+  startLevel();
+}
+
+// 从本关重新开始（恢复进入本关时的分数与技能状态）
+function restartCurrentLevel() {
+  if (levelStartSnapshot && levelStartSnapshot.level === level) {
+    score = levelStartSnapshot.score;
+    skillCap = levelStartSnapshot.skillCap;
+    skills = { ...levelStartSnapshot.skills };
+  }
+  gameOver = false;
+  paused = false;
+  lastTick = performance.now();
   startLevel();
 }
 
@@ -318,6 +335,14 @@ function startLevel() {
     maxTime = prof.levelTime;
     timeLeft = maxTime;
   }
+
+  // 记录本关刚开局时的分数与技能快照（用于失败后“再来一局”恢复本关初始状态）
+  levelStartSnapshot = {
+    level,
+    score,
+    skillCap,
+    skills: { ...skills }
+  };
 
   setBombMode(false);
   combo = 0;
@@ -671,7 +696,7 @@ function onLevelClear() {
 function triggerGameOver(reason, isWin = false) {
   gameOver = true;
   paused = true;
-  setBombMode(false);
+  setBombMode(false, 'all');
   clearAutoSave();
   if (!isWin) {
     playSFX('lose');
@@ -680,7 +705,11 @@ function triggerGameOver(reason, isWin = false) {
   }
   updateHUD();
   showMessage(isWin ? '全部通关！' : '游戏结束', `${reason}<br>本次最终分数：<b>${score}</b>`, '再来一局', () => {
-    startNewGame();
+    if (isWin) {
+      startNewGame();       // 全部通关后再来一局：从头开始
+    } else {
+      restartCurrentLevel(); // 失败/超时再来一局：从本关开始
+    }
   }, true, () => {
     backToTitle();
   }, '返回标题');
@@ -720,6 +749,7 @@ function saveAutoProgress() {
       grid: grid.map(r => r.slice()),
       specialGrid: specialGrid.map(r => r.slice()),
       undoStack: undoStack.slice(-6),
+      levelStartSnapshot: levelStartSnapshot ? { ...levelStartSnapshot, skills: { ...levelStartSnapshot.skills } } : null,
       savedAt: Date.now()
     };
     localStorage.setItem(getAutoSaveKey(gameMode), JSON.stringify(data));
@@ -783,6 +813,9 @@ function resumeAutoSave(d) {
   lastMatchTime = 0;
   skillCap = d.skillCap || calcSkillCap();
   skills = d.skills ? { ...d.skills } : { undo: 2, eye: 3, shuffle: 0, match: 0, bomb: 0 };
+  levelStartSnapshot = (d.levelStartSnapshot && d.levelStartSnapshot.level === level)
+    ? { ...d.levelStartSnapshot, skills: { ...d.levelStartSnapshot.skills } }
+    : { level, score, skillCap, skills: { ...skills } };
   grid = d.grid.map(r => r.slice());
   specialGrid = d.specialGrid.map(r => r.slice());
   undoStack = Array.isArray(d.undoStack) ? d.undoStack : [];
