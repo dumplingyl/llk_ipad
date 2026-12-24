@@ -684,6 +684,10 @@ function onLevelClear() {
   updateSkillUI();
   updateHUD();
   paused = true;
+  // 过关弹窗期间场上已无方块，普通 saveAutoProgress 会跳过；
+  // 这里单独存一条“过场存档”，带 pendingTransition 标记，
+  // 若玩家停在弹窗时被系统杀进程，下次启动可直接恢复到本关结束后的奖励状态、进入下一关
+  saveTransitionProgress();
   showMessage(
     `第 ${level} 关过关！`,
     `本关评级：<b style="color:#edd168;font-size:23px;">${starStr}</b>${extraGift}<br>` +
@@ -697,11 +701,16 @@ function triggerGameOver(reason, isWin = false) {
   gameOver = true;
   paused = true;
   setBombMode(false, 'all');
-  clearAutoSave();
   if (!isWin) {
+    // 失败/超时：不清档，而是存一条“失败存档”（带 pendingGameOver 标记）。
+    // 无论点“再来一局”还是“返回标题”，或者被杀后台，下次打开都能从本关开局状态重玩同一关。
     playSFX('lose');
     const modeTag = gameMode === 'infinite' ? '无限' : '经典';
     saveRank(score, DIFFICULTIES[diffIdx].name, `${modeTag}-第${level}关`, gameMode);
+    saveGameOverSnapshot();
+  } else {
+    // 全部通关：正常清档
+    clearAutoSave();
   }
   updateHUD();
   showMessage(isWin ? '全部通关！' : '游戏结束', `${reason}<br>本次最终分数：<b>${score}</b>`, '再来一局', () => {
@@ -756,6 +765,67 @@ function saveAutoProgress() {
   } catch (e) {}
 }
 
+// 过关弹窗专用：棋盘已清空，普通存档会被 rem<=0 跳过，这里单独存一条带 pendingTransition 的过场存档
+function saveTransitionProgress() {
+  if (!inGame || gameOver) return;
+  try {
+    const data = {
+      v: 5,
+      gameMode,
+      diffIdx,
+      currentTheme,
+      timeOptionIdx,
+      level,
+      currentShiftMode,
+      currentFormationIdx,
+      score,
+      maxTime,
+      timeLeft,
+      combo,
+      maxLevelCombo,
+      skillCap,
+      skills: { ...skills },
+      pendingTransition: true,
+      levelStartSnapshot: levelStartSnapshot ? { ...levelStartSnapshot, skills: { ...levelStartSnapshot.skills } } : null,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(getAutoSaveKey(gameMode), JSON.stringify(data));
+  } catch (e) {}
+}
+
+// 失败/超时专用：存一条“失败存档”（带 pendingGameOver 标记）。
+// 只存本关开局时的分数/技能/关数快照（levelStartSnapshot），不存棋盘。
+// 下次读取时等效于点了“再来一局”，从本关开局状态重玩同一关。
+function saveGameOverSnapshot() {
+  if (!inGame) return;
+  try {
+    const snap = levelStartSnapshot;
+    if (!snap || snap.level !== level) return;
+    const prof = (gameMode === 'infinite') ? getInfiniteLevelProfile(level) : null;
+    const data = {
+      v: 5,
+      gameMode,
+      diffIdx,
+      currentTheme,
+      timeOptionIdx,
+      level,
+      currentShiftMode,
+      currentFormationIdx,
+      score: snap.score,
+      maxTime: (gameMode === 'infinite') ? (prof ? prof.levelTime : 0) : (CLASSIC_TIME_OPTS[timeOptionIdx] || 0),
+      timeLeft: (gameMode === 'infinite') ? (prof ? prof.levelTime : 0) : (CLASSIC_TIME_OPTS[timeOptionIdx] || 0),
+      combo: 0,
+      maxLevelCombo: 0,
+      skillCap: snap.skillCap,
+      skills: { ...snap.skills },
+      pendingGameOver: true,
+      levelStartSnapshot: { ...snap, skills: { ...snap.skills } },
+      savedAt: Date.now()
+    };
+    localStorage.setItem(getAutoSaveKey(gameMode), JSON.stringify(data));
+  } catch (e) {}
+}
+
 function clearAutoSave(mode = gameMode) {
   try { localStorage.removeItem(getAutoSaveKey(mode)); } catch (e) {}
 }
@@ -766,7 +836,18 @@ function loadAutoSave(mode = gameMode) {
     if (!raw) return null;
     const d = JSON.parse(raw);
     const cfg = DIFFICULTIES[d.diffIdx];
-    if (!d || d.v !== 5 || d.gameMode !== mode || !cfg || !Array.isArray(d.grid) || d.grid.length !== cfg.rows + 2) return null;
+    if (!d || d.v !== 5 || d.gameMode !== mode || !cfg) return null;
+    // 过场存档（过关弹窗期间）：无棋盘数据，校验关键字段即可，恢复时由 resumeAutoSave 直接生成下一关
+    if (d.pendingTransition) {
+      if (typeof d.level !== 'number' || d.level < 1 || !d.skills) return null;
+      return d;
+    }
+    // 失败存档（GAME OVER 弹窗期间）：无棋盘数据，校验关键字段即可，恢复时由 resumeAutoSave 从本关开局重玩
+    if (d.pendingGameOver) {
+      if (typeof d.level !== 'number' || d.level < 1 || !d.skills) return null;
+      return d;
+    }
+    if (!Array.isArray(d.grid) || d.grid.length !== cfg.rows + 2) return null;
     if (d.maxTime > 0 && d.timeLeft <= 0) return null;
     let rem = 0;
     for (let r = 1; r <= cfg.rows; r++) {
@@ -802,32 +883,13 @@ function resumeAutoSave(d) {
   const cfg = DIFFICULTIES[diffIdx];
   cols = cfg.cols;
   rows = cfg.rows;
-  level = d.level;
-  currentShiftMode = d.currentShiftMode || 0;
-  currentFormationIdx = d.currentFormationIdx || 0;
   score = d.score;
-  maxTime = d.maxTime;
-  timeLeft = d.maxTime > 0 ? Math.max(3, d.timeLeft) : 0;
-  combo = d.combo || 0;
-  maxLevelCombo = d.maxLevelCombo || 0;
-  lastMatchTime = 0;
   skillCap = d.skillCap || calcSkillCap();
   skills = d.skills ? { ...d.skills } : { undo: 2, eye: 3, shuffle: 0, match: 0, bomb: 0 };
-  levelStartSnapshot = (d.levelStartSnapshot && d.levelStartSnapshot.level === level)
-    ? { ...d.levelStartSnapshot, skills: { ...d.levelStartSnapshot.skills } }
-    : { level, score, skillCap, skills: { ...skills } };
-  grid = d.grid.map(r => r.slice());
-  specialGrid = d.specialGrid.map(r => r.slice());
-  undoStack = Array.isArray(d.undoStack) ? d.undoStack : [];
 
   gameOver = false;
   paused = false;
   setBombMode(false);
-  selected = null;
-  hintPair = null;
-  linkPath = null;
-  linkAnimating = false;
-  pendingTileClick = null;
   shiftAnimToken++;
   activeShiftTiles = null;
   activeSkillAnim = null;
@@ -842,6 +904,57 @@ function resumeAutoSave(d) {
   applyGameScreenTheme();
   inGame = true;
 
+  // 过场存档：刚过关、奖励已结算，棋盘已清空——等效于玩家当时点了"进入下一关"
+  if (d.pendingTransition) {
+    level = d.level + 1;
+    combo = 0;
+    maxLevelCombo = 0;
+    lastMatchTime = 0;
+    selected = null; hintPair = null; linkPath = null; linkAnimating = false;
+    pendingTileClick = null;
+    lastTick = performance.now();
+    startLevel(); // 内部会重算 skillCap/levelTime、生成新棋盘，并 saveAutoProgress 覆盖过场存档
+    showToast(`已恢复进度，进入第 ${level} 关`);
+    return;
+  }
+
+  // 失败存档：GAME OVER 时存的本关开局状态——等效于玩家当时点了"再来一局"，从本关开局重玩
+  if (d.pendingGameOver) {
+    level = d.level;
+    levelStartSnapshot = (d.levelStartSnapshot && d.levelStartSnapshot.level === level)
+      ? { ...d.levelStartSnapshot, skills: { ...d.levelStartSnapshot.skills } }
+      : { level, score, skillCap, skills: { ...skills } };
+    combo = 0;
+    maxLevelCombo = 0;
+    lastMatchTime = 0;
+    selected = null; hintPair = null; linkPath = null; linkAnimating = false;
+    pendingTileClick = null;
+    lastTick = performance.now();
+    startLevel(); // 内部生成新棋盘，并 saveAutoProgress 覆盖失败存档
+    showToast(`已恢复进度，继续玩第 ${level} 关`);
+    return;
+  }
+
+  level = d.level;
+  currentShiftMode = d.currentShiftMode || 0;
+  currentFormationIdx = d.currentFormationIdx || 0;
+  maxTime = d.maxTime;
+  timeLeft = d.maxTime > 0 ? Math.max(3, d.timeLeft) : 0;
+  combo = d.combo || 0;
+  maxLevelCombo = d.maxLevelCombo || 0;
+  lastMatchTime = 0;
+  levelStartSnapshot = (d.levelStartSnapshot && d.levelStartSnapshot.level === level)
+    ? { ...d.levelStartSnapshot, skills: { ...d.levelStartSnapshot.skills } }
+    : { level, score, skillCap, skills: { ...skills } };
+  grid = d.grid.map(r => r.slice());
+  specialGrid = d.specialGrid.map(r => r.slice());
+  undoStack = Array.isArray(d.undoStack) ? d.undoStack : [];
+  selected = null;
+  hintPair = null;
+  linkPath = null;
+  linkAnimating = false;
+  pendingTileClick = null;
+
   loadLevelBg(level);
   resizeCanvas();
   updateHUD();
@@ -854,7 +967,8 @@ function resumeAutoSave(d) {
   showToast(`已恢复${gameMode === 'infinite' ? '无限模式' : '经典模式'}进度：第 ${level} 关`);
 }
 
-function promptResumeSave(saved, onDiscard = null, discardText = '放弃存档') {
+// clearOnCancel=false 用于“杀后台重开”场景：点取消=留在标题画面，且保留存档不删除
+function promptResumeSave(saved, onDiscard = null, cancelText = '放弃存档', clearOnCancel = true) {
   const cfg = DIFFICULTIES[saved.diffIdx] || DIFFICULTIES[0];
   const mName = saved.gameMode === 'infinite' ? '无限模式' : '经典模式';
   let timeStr = '';
@@ -862,15 +976,16 @@ function promptResumeSave(saved, onDiscard = null, discardText = '放弃存档')
     const dt = new Date(saved.savedAt);
     timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
   }
-  const leftSecStr = saved.maxTime > 0 ? ` | 剩余时间：<b>${Math.ceil(saved.timeLeft)}秒</b>` : ' | 不限时';
+  // 显示“将要进入的关数”：过场存档=已通关、进入下一关；其余=当前关
+  const resumeLevel = saved.pendingTransition ? saved.level + 1 : saved.level;
   showMessage(
-    '发现上次未完成的存档',
-    `存档时间：${timeStr}<br>模式：<b>${mName}</b> | 难度：<b>${cfg.roman} ${cfg.name}</b> | 第 <b>${saved.level}</b> 关 | 分数：<b>${saved.score}</b>${leftSecStr}<br>是否读取存档继续游戏？`,
-    '读取存档',
+    '发现上次未完成的进度',
+    `时间：${timeStr}<br>${mName} | ${cfg.name} | 第 ${resumeLevel} 关 | 分数 ${saved.score}<br>要继续玩吗？`,
+    '继续玩',
     () => { resumeAutoSave(saved); },
     true,
-    () => { clearAutoSave(saved.gameMode); if (onDiscard) onDiscard(); },
-    discardText
+    () => { if (clearOnCancel) clearAutoSave(saved.gameMode); if (onDiscard) onDiscard(); },
+    cancelText
   );
 }
 

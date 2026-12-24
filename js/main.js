@@ -53,7 +53,11 @@ document.addEventListener('keydown', handleFirstAudioUnlock, true);
 
 // 页面关闭、切后台或从后台切回时自动存档 / 暂停 / 恢复
 window.addEventListener('beforeunload', saveAutoProgress);
-window.addEventListener('pagehide', () => { window.onAppPause(); });
+window.addEventListener('pagehide', () => {
+  // pagehide 是 iOS 杀进程前的最后同步机会：无论是否已切后台，都再兜底同步落盘一次
+  if (typeof saveAutoProgress === 'function') saveAutoProgress();
+  window.onAppPause();
+});
 window.addEventListener('pageshow', () => { if (!document.hidden) window.onAppResume(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -98,6 +102,6 @@ try { localStorage.removeItem('zzllk_autosave_v5'); } catch (e) {}
 const _startupSave = loadLatestAutoSave();
 if (_startupSave) {
   setTimeout(() => {
-    if (!inGame) promptResumeSave(_startupSave, null, '放弃存档');
+    if (!inGame) promptResumeSave(_startupSave, null, '不玩了', false);
   }, 150);
 }

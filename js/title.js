@@ -106,7 +106,7 @@ function enterGameFresh() {
 function enterGame() {
   const saved = loadAutoSave(gameMode);
   if (saved) {
-    promptResumeSave(saved, () => enterGameFresh(), '重新开始');
+    promptResumeSave(saved, () => enterGameFresh(), '从头玩', true);
     return;
   }
   enterGameFresh();
