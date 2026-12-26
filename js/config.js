@@ -30,9 +30,9 @@ const CLASSIC_TIME_OPTS = [360, 480, 600, 0];
 
 // 无限模式 4 档时间参数：初始秒数、最低保底秒数、每关递减步长
 const INF_TIME_CONFIGS = [
-  { start: 95,  min: 60,  step: 3 },
-  { start: 125, min: 80,  step: 3 },
-  { start: 155, min: 100, step: 3 },
+  { start: 125,  min: 80,  step: 3 },
+  { start: 155, min: 100,  step: 3 },
+  { start: 185, min: 120, step: 3 },
   { start: 0,   min: 0,   step: 0 }
 ];
 
